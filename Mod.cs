@@ -1,38 +1,24 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using AssetUIManager.Systems;
 using Colossal.IO.AssetDatabase;
-using Colossal.Logging;
 using Game;
 using Game.Modding;
 using StarQ.Shared.Extensions;
+using StarQ.Shared.Generators;
 
 namespace AssetUIManager
 {
-    public class Mod : IMod
+    [GenerateModInfo]
+    public partial class Mod : IMod
     {
-        public static string Id = nameof(AssetUIManager);
-        public static string Name = Assembly
-            .GetExecutingAssembly()
-            .GetCustomAttribute<AssemblyTitleAttribute>()
-            .Title;
-        public static string Version = Assembly
-            .GetExecutingAssembly()
-            .GetName()
-            .Version.ToString(3);
-
-        public static ILog log = LogManager.GetLogger($"{Id}").SetShowsErrorsInUI(false);
-        public static Setting m_Setting;
-
         public void OnLoad(UpdateSystem updateSystem)
         {
-            LogHelper.Init(Id, log);
-            LocaleHelper.Init(Id, Name, GetReplacements, AddLocale);
+            StarQHelper.Init(Id, Name, log, GetReplacements, AddLocale);
 
             m_Setting = new Setting(this);
             m_Setting.RegisterInOptionsUI();
-            AssetDatabase.global.LoadSettings(nameof(AssetUIManager), m_Setting, new Setting(this));
+            AssetDatabase.global.LoadSettings(Id, m_Setting, new Setting(this));
 
             WorldHelper.GetSystem<ContentSystem>();
             WorldHelper.GetSystem<UIManagerSystem>();
@@ -50,44 +36,17 @@ namespace AssetUIManager
             return new Dictionary<string, string>()
             {
                 { "Pathway", LocaleHelper.GetSubserviceName("Pathways") },
+                {
+                    "ParkInfrastructure",
+                    LocaleHelper.GetSubserviceName("ParkInfrastructureUICategoryAsset")
+                },
             };
         }
 
         private static void AddLocale()
         {
-            Dictionary<string, List<string>> XinXMenu = new()
-            {
-                {
-                    "PathwayInRoads",
-                    new List<string>()
-                    {
-                        LocaleHelper.GetSubserviceName("Pathways"),
-                        LocaleHelper.GetServiceName("Roads"),
-                        LocaleHelper.GetServiceName("Landscaping"),
-                    }
-                },
-                {
-                    "QuaysInRoads",
-                    new List<string>()
-                    {
-                        LocaleHelper.GetSubserviceName("PiersAndQuays"),
-                        LocaleHelper.GetServiceName("Roads"),
-                        LocaleHelper.GetServiceName("Landscaping"),
-                    }
-                },
-                {
-                    "BikewayInRoads",
-                    new List<string>()
-                    {
-                        LocaleHelper.GetSubserviceName("BikePaths"),
-                        LocaleHelper.GetServiceName("Roads"),
-                        LocaleHelper.GetServiceName("Landscaping"),
-                    }
-                },
-            };
-
-            var XinXMenu_Label = LocaleHelper.Translate($"{Id}.Mod.XinXMenu_Label");
-            var XinXMenu_Desc = LocaleHelper.Translate($"{Id}.Mod.XinXMenu_Desc");
+            string roads = LocaleHelper.GetServiceName("Roads");
+            string parksAndRecs = LocaleHelper.GetServiceName("Parks & Recreation");
 
             Dictionary<string, List<string>> SeparatedTabsInMenu = new()
             {
@@ -95,41 +54,41 @@ namespace AssetUIManager
                     "BridgesInRoads",
                     new List<string>()
                     {
-                        LocaleHelper.GetSubserviceName(AUM_Contents.RoadsBridges.Name),
-                        LocaleHelper.GetServiceName("Roads"),
+                        LocaleHelper.GetSubserviceName(UIAssets.RoadsBridges.Name),
+                        roads,
                     }
                 },
                 {
                     "ParkingRoadsInRoads",
                     new List<string>()
                     {
-                        LocaleHelper.GetSubserviceName(AUM_Contents.RoadsParkingRoads.Name),
-                        LocaleHelper.GetServiceName("Roads"),
+                        LocaleHelper.GetSubserviceName(UIAssets.RoadsParkingRoads.Name),
+                        roads,
                     }
                 },
                 {
                     "SeparatedPocketParks",
                     new List<string>()
                     {
-                        LocaleHelper.GetSubserviceName(AUM_Contents.PocketParks.Name),
-                        LocaleHelper.GetServiceName("Parks & Recreation"),
+                        LocaleHelper.GetSubserviceName(UIAssets.PocketParks.Name),
+                        parksAndRecs,
                     }
                 },
                 {
                     "SeparatedCityParks",
                     new List<string>()
                     {
-                        LocaleHelper.GetSubserviceName(AUM_Contents.CityParks.Name),
-                        LocaleHelper.GetServiceName("Parks & Recreation"),
+                        LocaleHelper.GetSubserviceName(UIAssets.CityParks.Name),
+                        parksAndRecs,
                     }
                 },
             };
 
-            var SeparatedTabsInMenu_Label = LocaleHelper.Translate(
-                $"{Id}.Mod.SeparatedTabsInMenu_Label"
+            string SeparatedTabsInMenu_Label = LocaleHelper.Translate(
+                $"{Id}.SeparatedTabsInMenu_Label"
             );
-            var SeparatedTabsInMenu_Desc = LocaleHelper.Translate(
-                $"{Id}.Mod.SeparatedTabsInMenu_Desc"
+            string SeparatedTabsInMenu_Desc = LocaleHelper.Translate(
+                $"{Id}.SeparatedTabsInMenu_Desc"
             );
 
             Dictionary<string, List<string>> SeparatedTabs = new()
@@ -148,10 +107,9 @@ namespace AssetUIManager
                 },
             };
 
-            var SeparatedTabs_Label = LocaleHelper.Translate($"{Id}.Mod.SeparatedTabs_Label");
-            var SeparatedTabs_Desc = LocaleHelper.Translate($"{Id}.Mod.SeparatedTabs_Desc");
+            string SeparatedTabs_Label = LocaleHelper.Translate($"{Id}.SeparatedTabs_Label");
+            string SeparatedTabs_Desc = LocaleHelper.Translate($"{Id}.SeparatedTabs_Desc");
 
-            LoopDict(XinXMenu, XinXMenu_Label, XinXMenu_Desc);
             LoopDict(SeparatedTabsInMenu, SeparatedTabsInMenu_Label, SeparatedTabsInMenu_Desc);
             LoopDict(SeparatedTabs, SeparatedTabs_Label, SeparatedTabs_Desc);
         }

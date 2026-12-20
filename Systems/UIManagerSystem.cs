@@ -21,6 +21,15 @@ namespace AssetUIManager.Systems
             public Dictionary<string, int> Priority { get; set; } = new Dictionary<string, int>();
         }
 
+        private readonly string[] tabsToIgnore = new[]
+        {
+            "AmenitiesUICategoryAsset",
+            "AmusementParkUICategoryAsset",
+            "CityPark2UICategoryAsset",
+            "NatureReserveUICategoryAsset",
+            "ZooUICategoryAsset",
+        };
+
 #nullable disable
         private PrefabSystem prefabSystem;
         private EntityQuery roadQuery;
@@ -29,11 +38,11 @@ namespace AssetUIManager.Systems
         private EntityQuery educationQuery;
         private EntityQuery policeQuery;
         private EntityQuery parkQuery;
+        private EntityQuery parkMaintenanceDepotQuery;
 
 #nullable enable
         //public static Dictionary<string, Entity> assetMenuDataDict = new();
         //public static Dictionary<string, Entity> assetCatDataDict = new();
-        //public static Dictionary<string, int> roadMenuPriority = new();
         public static AssetMenuData pedStreetAssetMenuData = new();
         public static AssetMenuData bridgesAssetMenuData = new();
         public static AssetMenuData parkingRoadAssetMenuData = new();
@@ -41,12 +50,6 @@ namespace AssetUIManager.Systems
         public static AssetMenuData schoolsAssetMenuData = new();
         public static AssetMenuData policeAssetMenuData = new();
         public static AssetMenuData parksAssetMenuData = new();
-
-        //public static List<KeyValuePair<string, int>> GetRoadMenuPriority()
-        //{
-        //    var sortedList = roadMenuPriority.OrderBy(pair => pair.Value).ToList();
-        //    return sortedList;
-        //}
 
         protected override void OnCreate()
         {
@@ -66,6 +69,11 @@ namespace AssetUIManager.Systems
                 .WithAll<ParkData>()
                 .WithNone<ServiceUpgradeData>()
                 .Build();
+            parkMaintenanceDepotQuery = SystemAPI
+                .QueryBuilder()
+                .WithAll<BuildingData, MaintenanceDepotData, UIObjectData>()
+                .WithNone<ServiceUpgradeData>()
+                .Build();
 
             Mod.m_Setting.onSettingsApplied += OnSettingsChanged;
             NeedUpdate = true;
@@ -76,32 +84,13 @@ namespace AssetUIManager.Systems
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
             base.OnGamePreload(purpose, mode);
-
-            RefreshOrDisable();
+            RefreshUI();
         }
-
-        //protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
-        //{
-        //    base.OnGameLoadingComplete(purpose, mode);
-        //    //Mod.m_Setting.IsGame = mode.IsGame();
-        //    //RefreshOrDisable();
-        //    RefreshUI();
-        //}
 
         private void OnSettingsChanged(Game.Settings.Setting setting)
         {
             NeedUpdate = true;
-            RefreshOrDisable();
-        }
-
-        public void RefreshOrDisable()
-        {
-            //DataCollectionSystem.CollectData();
             RefreshUI();
-            //    return;
-            //}
-
-            //DisableUI();
         }
 
         public void RefreshUI()
@@ -115,44 +104,30 @@ namespace AssetUIManager.Systems
             if (!ContentSystem.EntitiesAssigned)
                 ContentSystem.AssignEntities();
 
-            if (
-                LogHelper.CheckNull(
-                    Mod.m_Setting,
-                    "Mod setting is null, skipping UI refresh",
-                    level: LogLevel.Info
-                )
-            )
-                return;
-
             if (!NeedUpdate)
             {
                 LogHelper.SendLog("No changes detected, skipping UI refresh", LogLevel.DEVD);
                 return;
             }
 
-            //log = Mod.m_Setting.VerboseLogging;
-
             LogHelper.SendLog("Refreshing UI elements", LogLevel.DEVD);
             try
             {
-                TogglePathway(Mod.m_Setting.PathwayInRoads, 66);
-                TogglePathway(Mod.m_Setting.QuaysInRoads, 67, PathTypes.PiersAndQuays);
-                TogglePathway(Mod.m_Setting.BikewayInRoads, 68, PathTypes.BikePaths);
                 ToggleHospital(Mod.m_Setting.SeparatedHospitals);
                 ToggleSchool(Mod.m_Setting.SeparatedSchools);
                 TogglePolice(Mod.m_Setting.SeparatedPolice);
                 ProcessMovingAssets(
-                    Mod.m_Setting.BridgesInRoads,
-                    AUM_Contents.RoadsBridges,
-                    "",
-                    bridgeQuery,
-                    bridgesAssetMenuData,
-                    "component",
-                    new[] { "Hydroelectric_Power_Plant_01 Dam" }
+                    Mod.m_Setting.PedestrianInPathway,
+                    UIAssets.Pathways,
+                    "Pedestrian Section",
+                    roadQuery,
+                    pedStreetAssetMenuData,
+                    "lane",
+                    Array.Empty<string>()
                 );
                 ProcessMovingAssets(
-                    Mod.m_Setting.QuaysInRoads,
-                    AUM_Contents.PiersAndQuays,
+                    Mod.m_Setting.BridgesInRoads,
+                    UIAssets.RoadsBridges,
                     "",
                     bridgeQuery,
                     bridgesAssetMenuData,
@@ -161,16 +136,16 @@ namespace AssetUIManager.Systems
                 );
                 ProcessMovingAssets(
                     Mod.m_Setting.ParkingRoadsInRoads,
-                    AUM_Contents.RoadsParkingRoads,
+                    UIAssets.RoadsParkingRoads,
                     "Parking Lane",
                     roadQuery,
-                    parksAssetMenuData,
+                    parkingRoadAssetMenuData,
                     "lane",
                     new[] { "Alley Oneway" }
                 );
                 ProcessMovingAssets(
                     Mod.m_Setting.SeparatedPocketParks,
-                    AUM_Contents.PocketParks,
+                    UIAssets.PocketParks,
                     "",
                     parkQuery,
                     parksAssetMenuData,
@@ -181,7 +156,7 @@ namespace AssetUIManager.Systems
                 );
                 ProcessMovingAssets(
                     Mod.m_Setting.SeparatedCityParks,
-                    AUM_Contents.CityParks,
+                    UIAssets.CityParks,
                     "",
                     parkQuery,
                     parksAssetMenuData,
@@ -190,169 +165,34 @@ namespace AssetUIManager.Systems
                     "CityPark",
                     "startsWith"
                 );
+                ProcessMovingAssets(
+                    true,
+                    UIAssets.ParkInfrastructures,
+                    "",
+                    parkMaintenanceDepotQuery,
+                    parksAssetMenuData,
+                    "component",
+                    Array.Empty<string>()
+                );
                 CleanUpServiceUpgrade();
             }
             catch (Exception ex)
             {
                 LogHelper.SendLog(ex, LogLevel.Error);
             }
-            //if (log)
             LogHelper.SendLog("UI Elements Refresh Completed!", LogLevel.DEVD);
             NeedUpdate = false;
-        }
-
-        //public void DisableUI()
-        //{
-        //    try
-        //    {
-        //        TogglePathway(false, 66);
-        //        TogglePathway(false, 67, 2);
-        //        ToggleHospital(false);
-        //        ToggleSchool(false);
-        //        TogglePolice(false);
-        //        ProcessMovingAssets(
-        //            false,
-        //            "StarQ AUM UIC RoadsBridges",
-        //            "Roads",
-        //            "Media/Game/Icons/CableStayed.svg",
-        //            65,
-        //            "",
-        //            bridgeQuery,
-        //            bridgesAssetMenuData,
-        //            "component",
-        //            new[] { "Hydroelectric_Power_Plant_01 Dam" }
-        //        );
-        //        ProcessMovingAssets(
-        //            false,
-        //            "StarQ AUM UIC RoadsParkingRoads",
-        //            "Roads",
-        //            "Media/Game/Icons/TwolanePerpendicularparkingRoad.svg",
-        //            74,
-        //            "Parking Lane",
-        //            roadQuery,
-        //            parksAssetMenuData,
-        //            "lane",
-        //            new[] { "Alley Oneway" }
-        //        );
-        //        ProcessMovingAssets(
-        //            false,
-        //            "StarQ AUM UIC PocketParks",
-        //            "Parks & Recreation",
-        //            UIHostHelper.Icon("PocketParks.svg"),
-        //            5,
-        //            "",
-        //            parkQuery,
-        //            parksAssetMenuData,
-        //            "component",
-        //            Array.Empty<string>(),
-        //            "PocketPark",
-        //            "startsWith"
-        //        );
-        //        ProcessMovingAssets(
-        //            false,
-        //            "StarQ AUM UIC CityParks",
-        //            "Parks & Recreation",
-        //            "Media/Game/Icons/PropsPark.svg",
-        //            6,
-        //            "",
-        //            parkQuery,
-        //            parksAssetMenuData,
-        //            "component",
-        //            Array.Empty<string>(),
-        //            "CityPark",
-        //            "startsWith"
-        //        );
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        LogHelper.SendLog(ex, LogLevel.Error);
-        //    }
-        //    if (log)
-        //        LogHelper.SendLog("Disabling Complete!");
-        //    NeedUpdate = true;
-        //}
-
-        public enum PathTypes
-        {
-            Pathways = 1,
-            PiersAndQuays = 2,
-            BikePaths = 3,
-        }
-
-        public void TogglePathway(bool yes, int priority, PathTypes type = PathTypes.Pathways)
-        {
-            try
-            {
-                AUM_Content Neighbor;
-                if (yes)
-                {
-                    Neighbor = AUM_Contents.RoadsSmallRoads;
-                }
-                else
-                {
-                    Neighbor = AUM_Contents.Terraforming;
-                    priority = type == PathTypes.Pathways ? 30 : 31;
-                }
-
-                AUM_Content content =
-                    type == PathTypes.PiersAndQuays ? AUM_Contents.PiersAndQuays
-                    : type == PathTypes.BikePaths ? AUM_Contents.BikePaths
-                    : AUM_Contents.Pathways;
-                if (
-                    !EntityManager.TryGetComponent(content.Entity, out PrefabData prefabData)
-                    || !prefabSystem.TryGetPrefab(prefabData, out PrefabBase prefabBase)
-                    || !prefabSystem.TryGetComponentData(prefabBase, out UIAssetCategoryData oldCat)
-                    || !prefabSystem.TryGetComponentData(prefabBase, out UIObjectData uiObj)
-                    || !EntityManager.TryGetComponent(
-                        Neighbor.Entity,
-                        out UIAssetCategoryData newCat
-                    )
-                )
-                    return;
-
-                RefreshBuffer(oldCat.m_Menu, newCat.m_Menu, content.Name, content.Entity);
-
-                uiObj.m_Priority = priority;
-                //if (log)
-                //LogHelper.SendLog($"Moving {itemName} to {Neighbor} at {priority}");
-
-                oldCat.m_Menu = newCat.m_Menu;
-                EntityManager.SetComponentData(content.Entity, newCat);
-                EntityManager.SetComponentData(content.Entity, uiObj);
-
-                if (type != PathTypes.BikePaths)
-                {
-                    bool pedInPath = Mod.m_Setting.PedestrianInPathway;
-                    if (!yes)
-                        pedInPath = false;
-
-                    if (type != PathTypes.PiersAndQuays)
-                        ProcessMovingAssets(
-                            pedInPath,
-                            content,
-                            "Pedestrian Section",
-                            roadQuery,
-                            pedStreetAssetMenuData,
-                            "lane",
-                            Array.Empty<string>()
-                        );
-                }
-            }
-            catch (Exception e)
-            {
-                LogHelper.SendLog(e, LogLevel.Error);
-            }
         }
 
         public void ToggleHospital(bool yes)
         {
             if (yes)
             {
-                Entity clinicTab = AUM_Contents.Clinics.Entity;
-                Entity hospitalTab = AUM_Contents.Hospitals.Entity;
-                Entity diseaseTab = AUM_Contents.DiseaseControls.Entity;
-                Entity researchTab = AUM_Contents.HealthResearchCenters.Entity;
-                Entity mergedControlAndResearchTab = AUM_Contents.HealthResearchCenters.Entity;
+                Entity clinicTab = UIAssets.Clinics.Entity;
+                Entity hospitalTab = UIAssets.Hospitals.Entity;
+                Entity diseaseTab = UIAssets.DiseaseControls.Entity;
+                Entity researchTab = UIAssets.HealthResearchCenters.Entity;
+                Entity mergedControlAndResearchTab = UIAssets.HealthResearchCenters.Entity;
 
                 if (
                     clinicTab == Entity.Null
@@ -376,11 +216,13 @@ namespace AssetUIManager.Systems
 
                 try
                 {
-                    Entity hospitalCat = AUM_Contents.Healthcare.Entity;
-                    var entities = hospitalQuery.ToEntityArray(Allocator.Temp);
+                    Entity hospitalCat = UIAssets.Healthcare.Entity;
+                    using NativeArray<Entity> entities = hospitalQuery.ToEntityArray(
+                        Allocator.Temp
+                    );
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
 
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
@@ -461,10 +303,12 @@ namespace AssetUIManager.Systems
             {
                 try
                 {
-                    var entities = hospitalQuery.ToEntityArray(Allocator.Temp);
+                    using NativeArray<Entity> entities = hospitalQuery.ToEntityArray(
+                        Allocator.Temp
+                    );
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
                             || !prefabSystem.TryGetPrefab(
@@ -502,10 +346,10 @@ namespace AssetUIManager.Systems
         {
             if (yes)
             {
-                Entity edu1Tab = AUM_Contents.Schools.Entity;
-                Entity edu2Tab = AUM_Contents.Highschools.Entity;
-                Entity edu3Tab = AUM_Contents.Colleges.Entity;
-                Entity edu4Tab = AUM_Contents.Universities.Entity;
+                Entity edu1Tab = UIAssets.Schools.Entity;
+                Entity edu2Tab = UIAssets.Highschools.Entity;
+                Entity edu3Tab = UIAssets.Colleges.Entity;
+                Entity edu4Tab = UIAssets.Universities.Entity;
 
                 if (
                     edu1Tab == Entity.Null
@@ -523,11 +367,13 @@ namespace AssetUIManager.Systems
 
                 try
                 {
-                    Entity educationCat = AUM_Contents.Education.Entity;
-                    var entities = educationQuery.ToEntityArray(Allocator.Temp);
+                    Entity educationCat = UIAssets.Education.Entity;
+                    using NativeArray<Entity> entities = educationQuery.ToEntityArray(
+                        Allocator.Temp
+                    );
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
 
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
@@ -585,10 +431,12 @@ namespace AssetUIManager.Systems
             {
                 try
                 {
-                    var entities = educationQuery.ToEntityArray(Allocator.Temp);
+                    using NativeArray<Entity> entities = educationQuery.ToEntityArray(
+                        Allocator.Temp
+                    );
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
 
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
@@ -622,10 +470,10 @@ namespace AssetUIManager.Systems
         {
             if (yes)
             {
-                Entity localPD = AUM_Contents.LocalPolices.Entity;
-                Entity hqTab = AUM_Contents.PoliceHQs.Entity;
-                Entity intelTab = AUM_Contents.Intelligences.Entity;
-                Entity prisonTab = AUM_Contents.Prisons.Entity;
+                Entity localPD = UIAssets.LocalPolices.Entity;
+                Entity hqTab = UIAssets.PoliceHQs.Entity;
+                Entity intelTab = UIAssets.Intelligences.Entity;
+                Entity prisonTab = UIAssets.Prisons.Entity;
 
                 if (
                     localPD == Entity.Null
@@ -642,11 +490,11 @@ namespace AssetUIManager.Systems
                 }
                 try
                 {
-                    Entity policeCat = AUM_Contents.Police.Entity;
-                    var entities = policeQuery.ToEntityArray(Allocator.Temp);
+                    Entity policeCat = UIAssets.Police.Entity;
+                    using NativeArray<Entity> entities = policeQuery.ToEntityArray(Allocator.Temp);
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
 
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
@@ -719,10 +567,10 @@ namespace AssetUIManager.Systems
             {
                 try
                 {
-                    var entities = policeQuery.ToEntityArray(Allocator.Temp);
+                    using NativeArray<Entity> entities = policeQuery.ToEntityArray(Allocator.Temp);
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
                             || !prefabSystem.TryGetPrefab(
@@ -753,7 +601,7 @@ namespace AssetUIManager.Systems
 
         public void ProcessMovingAssets(
             bool enabled,
-            AUM_Content content,
+            UIAsset content,
             FixedString64Bytes sectionName,
             EntityQuery entityQuery,
             AssetMenuData assetMenuData,
@@ -763,14 +611,30 @@ namespace AssetUIManager.Systems
             string? includeType = null
         )
         {
+            if (content.Entity == Entity.Null)
+            {
+                LogHelper.SendLog(
+                    $"Could not find the UI Entity for {content.Name}",
+                    LogLevel.DEVD
+                );
+                return;
+            }
+
             if (enabled)
             {
                 try
                 {
-                    var entities = entityQuery.ToEntityArray(Allocator.Temp);
+                    using NativeArray<Entity> entities = entityQuery.ToEntityArray(Allocator.Temp);
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        if (
+                            entityQuery == parkMaintenanceDepotQuery
+                            && EntityManager.TryGetComponent(entity, out MaintenanceDepotData mdd)
+                            && mdd.m_MaintenanceType != Game.Simulation.MaintenanceType.Park
+                        )
+                            continue;
+
+                        string name = prefabSystem.GetPrefabName(entity);
                         if (excludeList.Contains(name))
                             continue;
                         if (
@@ -789,19 +653,19 @@ namespace AssetUIManager.Systems
                         bool isValid = false;
 
                         if (
-                            content.Name == AUM_Contents.PiersAndQuays.Name
-                            || content.Name == AUM_Contents.RoadsBridges.Name
+                            content.Name == UIAssets.PiersAndQuays.Name
+                            || content.Name == UIAssets.RoadsBridges.Name
                         )
                         {
                             assetPrefabBase.TryGet(out Bridge bridgeData);
                             if (
                                 bridgeData.m_BuildStyle == BridgeBuildStyle.Quay
-                                && content.Name == AUM_Contents.PiersAndQuays.Name
+                                && content.Name == UIAssets.PiersAndQuays.Name
                             )
                                 isValid = true;
                             else if (
                                 bridgeData.m_BuildStyle != BridgeBuildStyle.Quay
-                                && content.Name == AUM_Contents.RoadsBridges.Name
+                                && content.Name == UIAssets.RoadsBridges.Name
                             )
                                 isValid = true;
                             else
@@ -891,18 +755,20 @@ namespace AssetUIManager.Systems
                                 if (
                                     !EntityManager.TryGetComponent(
                                         currentTab,
-                                        out PrefabData currentTabPrefabData
-                                    )
-                                    || !prefabSystem.TryGetPrefab(
-                                        currentTabPrefabData,
-                                        out PrefabBase currentTabPrefabBase
-                                    )
-                                    || !prefabSystem.TryGetComponentData(
-                                        currentTabPrefabBase,
                                         out UIObjectData currentTabUIObject
                                     )
                                 )
                                     continue;
+
+                                string currentTabName = prefabSystem.GetPrefabName(currentTab);
+                                if (tabsToIgnore.Contains(currentTabName))
+                                {
+                                    LogHelper.SendLog(
+                                        $"Skipping items from {currentTabName}",
+                                        LogLevel.DEVD
+                                    );
+                                    continue;
+                                }
 
                                 RefreshBuffer(currentTab, content.Entity, name, entity);
                                 int newPriority =
@@ -927,10 +793,10 @@ namespace AssetUIManager.Systems
             {
                 try
                 {
-                    var entities = entityQuery.ToEntityArray(Allocator.Temp);
+                    using NativeArray<Entity> entities = entityQuery.ToEntityArray(Allocator.Temp);
                     foreach (Entity entity in entities)
                     {
-                        var name = prefabSystem.GetPrefabName(entity);
+                        string name = prefabSystem.GetPrefabName(entity);
                         if (excludeList.Contains(name))
                             continue;
                         if (
@@ -983,51 +849,6 @@ namespace AssetUIManager.Systems
                 }
             }
         }
-
-        //public Entity CreateUIAssetCategoryPrefab(
-        //    FixedString64Bytes name,
-        //    FixedString64Bytes group,
-        //    string icon,
-        //    int priority
-        //)
-        //{
-        //    if (
-        //        !prefabSystem.TryGetPrefab(
-        //            new PrefabID(nameof(UIAssetCategoryPrefab), name.ToString()),
-        //            out PrefabBase tab
-        //        )
-        //    )
-        //    {
-        //        UIAssetCategoryPrefab menuPrefab =
-        //            ScriptableObject.CreateInstance<UIAssetCategoryPrefab>();
-        //        menuPrefab.name = name.ToString();
-
-        //        DataCollectionSystem.assetMenuDataDict.TryGetValue(group, out Entity groupEntity);
-        //        EntityManager.TryGetComponent(groupEntity, out PrefabData prefabData);
-        //        prefabSystem.TryGetPrefab(prefabData, out PrefabBase roadMenu);
-
-        //        menuPrefab.m_Menu = roadMenu.GetComponent<UIAssetMenuPrefab>();
-        //        UIObject MenuUI = menuPrefab.AddOrGetComponent<UIObject>();
-        //        MenuUI.m_Icon = icon;
-        //        MenuUI.m_Priority = priority;
-        //        MenuUI.active = true;
-        //        MenuUI.m_IsDebugObject = false;
-        //        MenuUI.m_Group = null;
-
-        //        EditorAssetCategoryOverride eaco =
-        //            menuPrefab.AddOrGetComponent<EditorAssetCategoryOverride>();
-        //        eaco.m_IncludeCategories = new List<string>()
-        //        {
-        //            "StarQ/_Utils/Asset UI Manager",
-        //        }.ToArray();
-
-        //        tab = menuPrefab;
-        //        prefabSystem.AddOrUpdatePrefab(menuPrefab);
-        //    }
-        //    prefabSystem.TryGetEntity(tab, out Entity tabEntity);
-
-        //    return tabEntity;
-        //}
 
         public void RefreshBuffer(
             Entity oldCat,
@@ -1112,7 +933,7 @@ namespace AssetUIManager.Systems
                 .QueryBuilder()
                 .WithAll<ServiceUpgradeData, UIObjectData>()
                 .Build();
-            using var upgEntities = serviceUpgQuery.ToEntityArray(Allocator.Temp);
+            using NativeArray<Entity> upgEntities = serviceUpgQuery.ToEntityArray(Allocator.Temp);
 
             Dictionary<Entity, List<string>> groupsToClean = new();
             foreach (Entity entity in upgEntities)
@@ -1138,9 +959,9 @@ namespace AssetUIManager.Systems
                 }
             }
 
-            foreach (var entityGroup in groupsToClean)
+            foreach (KeyValuePair<Entity, List<string>> entityGroup in groupsToClean)
             {
-                foreach (var item in entityGroup.Value)
+                foreach (string item in entityGroup.Value)
                     RefreshBuffer(entityGroup.Key, item);
             }
         }

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Publish>
   <ModId Value="98560" />
   <DisplayName Value="Asset UI Manager" />
@@ -10,26 +11,35 @@ Tired of scrolling the asset UI clogged with so many assets? Can't find the spec
 Asset UI Manager can reposition elements in the vanilla Asset UI.
 
 ## Features
-* Move the Pathway tab to the Roads menu instead of Terraforming.
-* Move the Piers And Quay tab to the Roads menu instead of Terraforming.
-* Move the Bicycle Paths And Quay tab to the Roads menu instead of Terraforming.
-* Move all Pedestrian Streets to the Pathway tab.
-* Move all Bridges to a new tab in the Roads Menu.
-* Move all Parking Roads to a new tab in the Roads Menu.
-* Move all Hospitals to new tabs according to its function.
-* Move all Schools to new tabs according to the Education Level.
-* Move all Polices to new tabs according to its function.
-* Move all Pocket Parks to new tabs in the Parks &amp; Recreation menu.
-* Move all City Parks to new tabs in the Parks &amp; Recreation menu.
+* Move all **Pedestrian Streets** to the **Pathways** tab.
+* Move all **Bridges** to a new tab in the **Roads** Menu.
+* Move all **Parking Roads** to a new tab in the **Roads** Menu.
+* Move all **Hospitals** to new tabs according to its function.
+* Move all **Schools** to new tabs according to the Education level.
+* Move all **Polices** to new tabs according to its function.
+* Move all **Pocket** Parks to new tabs in the **Parks &amp;amp; Recreation** menu.
+* Move all **City Parks** to new tabs in the **Parks &amp;amp; Recreation** menu.
+* Move all **Park Maintenance Depots** to **Park Infrastructure** tab in the **Parks &amp;amp; Recreation** menu.
+
+* [Removed as of game version 1.7.0f1] ~~Move the **Pathways** tab to the Roads menu instead of **Terraforming**.~~
+* [Removed as of game version 1.7.0f1] ~~Move the **Piers And Quay** tab to the **Roads** menu instead of **Terraforming**.~~
+* [Removed as of game version 1.7.0f1] ~~Move the **Bicycle Paths** And Quay tab to the **Roads** menu instead of **Terraforming**.~~
 * [Removed as of game version 1.5.9f1] ~~Add Base Game Asset Pack and Content (DLC Icon) for all base game assets.~~
 * [Removed as of game version 1.5.9f1] ~~Add Asset Pack: Transport Depots, Transport Stops, Cargo Transport, Transport Lane, Bicycle Stop.~~
-(All other **options** are __optional__ can be enabled and disabled on the fly. Disabling Asset Packs might require reloading the save.)
 * [Removed as of game version 1.3.3f1] ~~AUTO: Sort Asset UpgradesUI panel to sort the list in accordance to it's `m_Priority`.~~
 
 ## Credits
 * irasponsible for feedback, testing and the Education icons.
 * Konsi/Mimonsi, GamingNerdLeith for feedback and testing.
-* Everyone else who participated in the beta testing of the mod in [Cities Skylines Modding](https://discord.com/channels/1024242828114673724/1518565970682052628) server.</LongDescription>
+* Everyone else who participated in the beta testing of the mod in [Cities Skylines Modding](https://discord.com/channels/1024242828114673724/1518565970682052628) server.
+
+# Socials
+In addition to the links attached on the sidebar, I'm available to contact in all of the following platforms.
+- [Paradox Forum](https://forum.paradoxplaza.com/forum/threads/1930389/)
+- Cities: Skylines Official Discord: [Thread](https://discord.com/channels/263634513861541888/1572158236788924446) | [Invitation](https://discord.com/citiesskylines)
+- Cities: Skylines Modding Discord: [Thread](https://discord.com/channels/1024242828114673724/1518565970682052628) | [Invitation](https://discord.gg/q3dzd4p5Hx)
+
+Build 1.4.6 published on 2026-12-20 04:52 UTC.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.png" />
   <Screenshot Value="Properties/Screenshot01.png" />
   <Screenshot Value="Properties/Screenshot02.png" />
@@ -38,11 +48,13 @@ Asset UI Manager can reposition elements in the vanilla Asset UI.
   <!--Screenshot Value="Properties/Screenshot05.png" /-->
   <Screenshot Value="Properties/Screenshot06.png" />
   <Tag Value="Code Mod" />
-  <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/starq-mods-assets-projects-megathread.1930389/" />
-  <ModVersion Value="1.4.5" />
-  <GameVersion Value="1.6.0*" />
-  <ChangeLog>- No major code changes. Recent Skyve update that came with Summer Solistice (1.6.0f1) patch should fix the random unsubscribe issue.
-- Minor code cleanup.</ChangeLog>
+  <ForumLink Value="" />
+  <ModVersion Value="1.4.6" />
+  <GameVersion Value="1.7.0*" />
+  <ChangeLog>- [ADD] Option to move all 'Park Maintenance Depots' to 'Park Infrastructures' tab.
+- [REMOVE] Move 'Pathways', 'Piers and Quays' and 'Bicycle Paths' to 'Roads' menu (now part of the base game).
+- [CHANGE] Ignore moving any items from the tabs related to 'Park Adventures' DLC.
+</ChangeLog>
   <ExternalLink Type="discord" Url="https://discord.gg/U2PSjUzUuF" />
   <ExternalLink Type="buymeacoffee" Url="https://buymeacoffee.com/starq" />
   <ExternalLink Type="github" Url="https://github.com/qstar-inc/cities2-AssetUIManager" />

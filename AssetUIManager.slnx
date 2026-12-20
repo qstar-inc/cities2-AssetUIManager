@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../../ModsPersonal/StarQ.Shared/StarQ.Shared.shproj" />
+  <Project Path="AssetUIManager.csproj" />
+</Solution>

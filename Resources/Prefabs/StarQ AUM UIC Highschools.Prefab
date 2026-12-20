@@ -1,0 +1,60 @@
+{
+    "$id": 0,
+    "$type": "0|Game.Prefabs.UIAssetCategoryPrefab, Game",
+    "name": "StarQ AUM UIC Highschools",
+    "active": true,
+    "version": 1,
+    "components": {
+        "$id": 1,
+        "$type": "1|System.Collections.Generic.List`1[[Game.Prefabs.ComponentBase, Game]], mscorlib",
+        "$rlength": 3,
+        "$rcontent": [
+            {
+                "$id": 2,
+                "$type": "2|Game.Prefabs.UIObject, Game",
+                "name": "UIObject",
+                "active": true,
+                "m_Group": null,
+                "m_Priority": 2,
+                "m_Icon": "assetdb://global/2ba7cba8cb8a141c757433515fe03791",
+                "m_IsDebugObject": false
+            },
+            {
+                "$id": 3,
+                "$type": "3|Game.Prefabs.EditorAssetCategoryOverride, Game",
+                "name": "EditorAssetCategoryOverride",
+                "active": true,
+                "m_IncludeCategories": {
+                    "$id": 4,
+                    "$type": "4|System.String[], mscorlib",
+                    "$rlength": 1,
+                    "$rcontent": [
+                        "StarQ/_Utils/Asset UI Manager"
+                    ]
+                },
+                "m_ExcludeCategories": null
+            },
+            {
+                "$id": 5,
+                "$type": "5|Game.Prefabs.ObsoleteIdentifiers, Game",
+                "name": "ObsoleteIdentifiers",
+                "active": true,
+                "m_PrefabIdentifiers": {
+                    "$id": 6,
+                    "$type": "6|Game.Prefabs.PrefabIdentifierInfo[], Game",
+                    "$rlength": 1,
+                    "$rcontent": [
+                        {
+                            "$id": 7,
+                            "$type": "7|Game.Prefabs.PrefabIdentifierInfo, Game",
+                            "m_Name": "StarQ AUM UIC Highschools",
+                            "m_Type": "UIAssetCategoryPrefab",
+                            "m_Hash": "2dc35f193fd893580520d99138928458"
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "m_Menu": $fstrref:"UnityGUID:18695a3a8120bc0458cc26e4d7289800"
+}

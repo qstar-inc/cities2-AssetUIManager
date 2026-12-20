@@ -1,5 +1,4 @@
-﻿using Colossal.Serialization.Entities;
-using Game;
+﻿using Game;
 using Game.Prefabs;
 using StarQ.Shared.Extensions;
 using Unity.Entities;
@@ -9,7 +8,7 @@ namespace AssetUIManager.Systems
     public enum CT
     {
         //AP,
-        C,
+        //C,
         UIC,
     }
 
@@ -20,14 +19,14 @@ namespace AssetUIManager.Systems
             return type switch
             {
                 //CT.AP => nameof(AssetPackPrefab),
-                CT.C => nameof(ContentPrefab),
+                //CT.C => nameof(ContentPrefab),
                 CT.UIC => nameof(UIAssetCategoryPrefab),
                 _ => type.ToString(),
             };
         }
     }
 
-    public sealed class AUM_Content
+    public sealed class UIAsset
     {
         public string Name { get; }
         public string GUID { get; } = string.Empty;
@@ -37,7 +36,7 @@ namespace AssetUIManager.Systems
         public Entity Entity { get; set; } = Entity.Null;
         public PrefabBase PrefabBase { get; set; } = null;
 
-        public AUM_Content(string n, string g, CT c)
+        public UIAsset(string n, string g, CT c)
         {
             Name = c switch
             {
@@ -50,25 +49,31 @@ namespace AssetUIManager.Systems
             ContentType = c;
         }
 
-        public AUM_Content(string n, bool v, CT c)
+        public UIAsset(string n, bool v, CT c)
         {
             Name = n;
             GUID = "";
-            Vanilla = true;
+            Vanilla = v;
             ContentType = c;
         }
     }
 
-    public static class AUM_Contents
+    public static class UIAssets
     {
-        public static readonly AUM_Content RoadsSmallRoads = new("RoadsSmallRoads", true, CT.UIC);
-        public static readonly AUM_Content Healthcare = new("Healthcare", true, CT.UIC);
-        public static readonly AUM_Content Police = new("Police", true, CT.UIC);
-        public static readonly AUM_Content Education = new("Education", true, CT.UIC);
-        public static readonly AUM_Content Pathways = new("Pathways", true, CT.UIC);
-        public static readonly AUM_Content BikePaths = new("BikePaths", true, CT.UIC);
-        public static readonly AUM_Content PiersAndQuays = new("PiersAndQuays", true, CT.UIC);
-        public static readonly AUM_Content Terraforming = new("Terraforming", true, CT.UIC);
+        public static readonly UIAsset RoadsSmallRoads = new("RoadsSmallRoads", true, CT.UIC);
+        public static readonly UIAsset Healthcare = new("Healthcare", true, CT.UIC);
+        public static readonly UIAsset Police = new("Police", true, CT.UIC);
+        public static readonly UIAsset Education = new("Education", true, CT.UIC);
+
+        public static readonly UIAsset Pathways = new("Pathways", true, CT.UIC);
+        public static readonly UIAsset BikePaths = new("BikePaths", true, CT.UIC);
+        public static readonly UIAsset PiersAndQuays = new("PiersAndQuays", true, CT.UIC);
+        public static readonly UIAsset Terraforming = new("Terraforming", true, CT.UIC);
+        public static readonly UIAsset ParkInfrastructures = new(
+            "ParkInfrastructureUICategoryAsset",
+            true,
+            CT.UIC
+        );
 
         //public static readonly AUM_Content AUM_DLC = new(
         //    "Asset UI Manager",
@@ -111,88 +116,88 @@ namespace AssetUIManager.Systems
         //    "ca75418ef1c3c8e4ce09e6dbcf8f247f",
         //    CT.AP
         //);
-        public static readonly AUM_Content RoadsBridges = new(
+        public static readonly UIAsset RoadsBridges = new(
             "RoadsBridges",
             "a54f3af0878619130e29f0574d166dde",
             CT.UIC
         );
-        public static readonly AUM_Content RoadsParkingRoads = new(
+        public static readonly UIAsset RoadsParkingRoads = new(
             "RoadsParkingRoads",
             "8438524b0f8558b3174d154ae0fcd210",
             CT.UIC
         );
-        public static readonly AUM_Content Clinics = new(
+        public static readonly UIAsset Clinics = new(
             "Clinics",
             "0d12bc8f29ec1ca3133572c0c3c98c57",
             CT.UIC
         );
-        public static readonly AUM_Content CityParks = new(
+        public static readonly UIAsset CityParks = new(
             "CityParks",
             "6d201ab3db663bdc170618849d8f8351",
             CT.UIC
         );
-        public static readonly AUM_Content Colleges = new(
+        public static readonly UIAsset Colleges = new(
             "Colleges",
             "8cfdd31bd1dae5e58a193b7bbdce2beb",
             CT.UIC
         );
-        public static readonly AUM_Content DiseaseControls = new(
+        public static readonly UIAsset DiseaseControls = new(
             "DiseaseControls",
             "389bddb24a2866162323c05b7f031aab",
             CT.UIC
         );
-        public static readonly AUM_Content HealthResearchCenters = new(
+        public static readonly UIAsset HealthResearchCenters = new(
             "HealthResearchCenters",
             "764be8a169614e40ca09679fb3e8064f",
             CT.UIC
         );
-        public static readonly AUM_Content Highschools = new(
+        public static readonly UIAsset Highschools = new(
             "Highschools",
             "2dc35f193fd893580520d99138928458",
             CT.UIC
         );
-        public static readonly AUM_Content Hospitals = new(
+        public static readonly UIAsset Hospitals = new(
             "Hospitals",
             "f0b193166263f8d661059525a1d8bf68",
             CT.UIC
         );
-        public static readonly AUM_Content Intelligences = new(
+        public static readonly UIAsset Intelligences = new(
             "Intelligences",
             "e0591be8d947b01b9f8ef979c5bd1e6e",
             CT.UIC
         );
-        public static readonly AUM_Content LocalPolices = new(
+        public static readonly UIAsset LocalPolices = new(
             "LocalPolices",
             "edb83d2a8d061ff53c62411a076a5b5f",
             CT.UIC
         );
-        public static readonly AUM_Content PocketParks = new(
+        public static readonly UIAsset PocketParks = new(
             "PocketParks",
             "783f0608d6a199a25ecc098d950b3fe7",
             CT.UIC
         );
-        public static readonly AUM_Content PoliceHQs = new(
+        public static readonly UIAsset PoliceHQs = new(
             "PoliceHQs",
             "f9cde9fb8fbe0e96346f83a456098651",
             CT.UIC
         );
-        public static readonly AUM_Content Prisons = new(
+        public static readonly UIAsset Prisons = new(
             "Prisons",
             "74ad3d4186fb424560fa751645f9b0df",
             CT.UIC
         );
-        public static readonly AUM_Content Schools = new(
+        public static readonly UIAsset Schools = new(
             "Schools",
             "0280b43f48bc6c429d7f5c1b1ae08b42",
             CT.UIC
         );
-        public static readonly AUM_Content Universities = new(
+        public static readonly UIAsset Universities = new(
             "Universities",
             "56a7aa504a443a37a70ed4370506476b",
             CT.UIC
         );
 
-        public static readonly AUM_Content[] All =
+        public static readonly UIAsset[] All =
         {
             RoadsSmallRoads,
             Healthcare,
@@ -202,6 +207,7 @@ namespace AssetUIManager.Systems
             BikePaths,
             PiersAndQuays,
             Terraforming,
+            ParkInfrastructures,
             //AUM_DLC,
             //BaseGame,
             //PDXMods,
@@ -232,6 +238,7 @@ namespace AssetUIManager.Systems
     public partial class ContentSystem : GameSystemBase
     {
         internal static bool EntitiesAssigned = false;
+        public static bool ParkInfraFound = false;
 
         //protected override void OnGamePreload(Purpose purpose, GameMode mode)
         //{
@@ -248,23 +255,23 @@ namespace AssetUIManager.Systems
 
         public static void AssignEntities()
         {
-            foreach (AUM_Content item in AUM_Contents.All)
+            foreach (UIAsset item in UIAssets.All)
             {
-                if (item.ContentType == CT.C)
-                {
-                    PrefabHelper.TryGetPrefab(
-                        item.ContentType.GetName(),
-                        item.Name,
-                        Colossal.Hash128.Parse(item.GUID),
-                        out PrefabBase prefabBase
-                    );
-                    item.PrefabBase = prefabBase;
-                    LogHelper.SendLog(
-                        $"Found prefabBase for {item.ContentType.GetName()}:{item.Name} ({item.GUID})",
-                        LogLevel.DEVD
-                    );
-                    continue;
-                }
+                //if (item.ContentType == CT.C)
+                //{
+                //    PrefabHelper.TryGetPrefab(
+                //        item.ContentType.GetName(),
+                //        item.Name,
+                //        Colossal.Hash128.Parse(item.GUID),
+                //        out PrefabBase prefabBase
+                //    );
+                //    item.PrefabBase = prefabBase;
+                //    LogHelper.SendLog(
+                //        $"Found prefabBase for {item.ContentType.GetName()}:{item.Name} ({item.GUID})",
+                //        LogLevel.DEVD
+                //    );
+                //    continue;
+                //}
 
                 if (
                     PrefabHelper.TryGetEntity(
@@ -290,6 +297,24 @@ namespace AssetUIManager.Systems
             }
             LogHelper.SendLog($"AssigningEntities done", LogLevel.DEVD);
             EntitiesAssigned = true;
+
+            if (UIAssets.ParkInfrastructures.Entity != Entity.Null)
+            {
+                ParkInfraFound = true;
+                if (
+                    ComponentHelper.TryGetUIObject(
+                        UIAssets.ParkInfrastructures.Entity,
+                        out UIObjectData uio
+                    )
+                )
+                {
+                    uio.m_Priority = 0;
+                    WorldHelper.EntityManager.SetAndUpdate(
+                        UIAssets.ParkInfrastructures.Entity,
+                        uio
+                    );
+                }
+            }
         }
     }
 }

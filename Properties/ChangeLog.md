@@ -1,2 +1,3 @@
-- No major code changes. Recent Skyve update that came with Summer Solistice (1.6.0f1) patch should fix the random unsubscribe issue.
-- Minor code cleanup.
+- [ADD] Option to move all 'Park Maintenance Depots' to 'Park Infrastructures' tab.
+- [REMOVE] Move 'Pathways', 'Piers and Quays' and 'Bicycle Paths' to 'Roads' menu (now part of the base game).
+- [CHANGE] Ignore moving any items from the tabs related to 'Park Adventures' DLC.
