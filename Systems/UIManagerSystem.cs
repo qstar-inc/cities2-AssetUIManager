@@ -801,7 +801,7 @@ namespace AssetUIManager.Systems
                             continue;
                         if (
                             !EntityManager.TryGetComponent(entity, out PrefabData assetPrefabData)
-                            || prefabSystem.TryGetPrefab(
+                            || !prefabSystem.TryGetPrefab(
                                 assetPrefabData,
                                 out PrefabBase assetPrefabBase
                             )
@@ -810,6 +810,7 @@ namespace AssetUIManager.Systems
                                 out UIObjectData assetUIObject
                             )
                             || !assetMenuData.Menu.ContainsKey(name)
+                            || assetUIObject.m_Group != content.Entity
                         )
                             continue;
 
